@@ -60,6 +60,54 @@ app.get("/student", async (req, res) => {
     }
 });
 
+app.post("/student", async (req, res) => {
+    try {
+        const { name, course, email, phone } = req.body;
+
+        const sql = "INSERT INTO student (name, course, email, phone) VALUES (?, ?, ?, ?)";
+
+        const [result] = await db.execute(sql, [
+            name,
+            course,
+            email,
+            phone
+        ]);
+
+        res.status(201).json({
+            message: "Student created successfully",
+            studentId: result.insertId
+        });
+        
+    } catch (err) {
+        console.error("Insert error:", err);
+        res.status(500).json({
+            message: "Failed to create student"
+        });
+    }
+});
+
+app.get("/read/:id", async (req, res) => {
+    try {
+        const studentId = Number(req.params.id);
+
+        if (isNaN(studentId)) {
+            return res.status(400).json({ message: "Invalid ID" });
+        }
+
+        const sql = "SELECT * FROM student WHERE id = ?";
+        const [[student]] = await db.execute(sql, [studentId]);
+
+        if (!student) {
+            return res.status(404).json({ message: "Student not found" });
+        }
+
+        res.json(student);
+    } catch (err) {
+        console.error("Query error:", err);
+        res.status(500).json({ message: "Database error" });
+    }
+});
+
 /* Start Server */
 app.listen(PORT, () => {
     console.log(`Server running on http://localhost:${PORT}`);
