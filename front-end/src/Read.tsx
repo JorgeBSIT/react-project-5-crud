@@ -39,7 +39,7 @@ function Read() {
     </div>
     <div>
         <Link to="/">back</Link>
-        <button>update</button>
+        <Link to={`/update/${id}`}>update</Link>
     </div>
     </>
     )

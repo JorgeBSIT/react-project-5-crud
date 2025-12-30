@@ -108,6 +108,42 @@ app.get("/read/:id", async (req, res) => {
     }
 });
 
+app.put("/student/:id", async (req, res) => {
+    try {
+        const studentId = Number(req.params.id);
+        const { name, course, email, phone } = req.body;
+
+        if (isNaN(studentId)) {
+            return res.status(400).json({ message: "Invalid ID" });
+        }
+
+        const sql = `
+            UPDATE student
+            SET name = ?, course = ?, email = ?, phone = ?
+            WHERE id = ?
+        `;
+
+        const [result] = await db.execute(sql, [
+            name,
+            course,
+            email,
+            phone,
+            studentId
+        ]);
+
+        if (result.affectedRows === 0) {
+            return res.status(404).json({ message: "Student not found" });
+        }
+
+        res.json({ message: "Student updated successfully" });
+
+    } catch (err) {
+        console.error("Update error:", err);
+        res.status(500).json({ message: "Failed to update student" });
+    }
+});
+
+
 /* Start Server */
 app.listen(PORT, () => {
     console.log(`Server running on http://localhost:${PORT}`);
